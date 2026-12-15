@@ -2,6 +2,7 @@ import html
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -22,6 +23,10 @@ def send(text):
                 time.sleep(5 * (attempt + 1))
                 continue
             raise RuntimeError("Telegram refused the message (HTTP %d)" % e.code) from None
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            if attempt == 3:
+                raise RuntimeError("Could not reach Telegram after 4 tries") from None
+            time.sleep(5 * (attempt + 1))  # dropped connection: wait and try again
 
 
 def card(j, new=True):
