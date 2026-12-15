@@ -183,6 +183,35 @@ def workingnomads(cfg, today):
             for j in json.loads(fetch("https://www.workingnomads.com/api/exposed_jobs/"))]
 
 
+# ----------------------------------------------------------------------------- RemJobs
+def remjobs(cfg, today):
+    """RemJobs pages of remote roles open to people in Georgia. Only the newest roles on each
+    page are public; the rest need a paid account, so this reads what is shown."""
+    found = {}
+    for slug in cfg.get("remjobs_pages", []):
+        page = fetch("https://www.remjobs.works/jobs/remote/georgia/" + slug)
+        t = re.search(r"<title>(.*?)</title>", page, re.S)
+        if not t or re.match(r"\s*[\d,]+ remote jobs in Georgia", t.group(1)):
+            continue  # the site has no page for this role and shows its full list instead
+        for card in re.split(r'<li class="group relative', page)[1:]:
+            a = re.search(r'<h3[^>]*>\s*<a[^>]*href="(/job/[^"]+)"[^>]*>(.*?)</a>', card, re.S)
+            if not a:
+                continue
+            title = strip_tags(a.group(2))
+            # the site tags every role "Worldwide"; skip the ones whose title names another region
+            if any(re.search(p, title, re.I) for p in cfg.get("remjobs_title_block", [])):
+                continue
+            company = re.search(r'<span class="font-medium text-foreground">(.*?)</span>', card, re.S)
+            loc = re.search(r'<span class="min-w-0 truncate">(.*?)<span aria-hidden', card, re.S)
+            when = re.search(r'<time dateTime="([^"]+)"', card)
+            id_ = a.group(1).rsplit("-", 1)[-1]
+            found[id_] = job("RemJobs", id_, title, strip_tags(company.group(1)) if company else "",
+                             strip_tags(loc.group(1)) if loc else "Remote",
+                             "https://www.remjobs.works" + a.group(1), iso_date(when.group(1)) if when else None)
+        time.sleep(1)
+    return list(found.values())
+
+
 # ----------------------------------------------------------------------------- company career pages
 def _board(b):
     kind, slug, name = b["kind"], b["slug"], b["name"]
@@ -231,4 +260,5 @@ def company_boards(cfg, today):
 
 
 SOURCES = [("jobs.ge", jobs_ge), ("hr.ge", hr_ge), ("Jobicy", jobicy), ("Remote OK", remoteok),
-           ("Remotive", remotive), ("We Work Remotely", weworkremotely), ("Working Nomads", workingnomads)]
+           ("Remotive", remotive), ("We Work Remotely", weworkremotely), ("Working Nomads", workingnomads),
+           ("RemJobs", remjobs)]

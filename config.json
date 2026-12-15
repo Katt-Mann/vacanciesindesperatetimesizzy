@@ -42,6 +42,11 @@
   "jobs_ge_categories": [1],
   "jobs_ge_queries": ["human", "people", "partner", "employee", "ადამიანური", "პერსონალ", "თანამშრომ"],
   "hr_ge_queries": ["HR", "ადამიანური რესურსები", "People Partner", "Business Partner", "პერსონალის მართვა", "თანამშრომელთა ურთიერთობები", "Employee Relations", "HR ბიზნეს პარტნიორი"],
+  "remjobs_pages": ["hr-business-partner", "human-resources", "hr"],
+  "remjobs_title_block": [
+    "\\b(us|usa|u\\.s\\.|united states|canada|latam|brazil|argentina|mexico|colombia|india|philippines|ph|apac|australia|uk)\\b",
+    "\\bonly\\b", "clearance", "military", "federal"
+  ],
   "company_boards": [
     {"name": "GitLab", "kind": "greenhouse", "slug": "gitlab"},
     {"name": "Canonical", "kind": "greenhouse", "slug": "canonical"},

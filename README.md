@@ -23,6 +23,7 @@ Everything is a word list in `config.json`; edit it to widen or narrow the resul
 | hr.ge | Georgia | search results pages |
 | Jobicy, Remote OK, Remotive, Working Nomads | remote | public APIs |
 | We Work Remotely | remote | public RSS feed |
+| RemJobs | remote, open to Georgia | role pages listed in `config.json`; only the newest roles on each page are public |
 | 59 company career pages (Canonical, GitLab, Wolt, Playson, Preply and others) | Georgia or remote | public career-page feeds |
 | LinkedIn and other alert emails | any | job-alert emails in Gmail (see below) |
 
