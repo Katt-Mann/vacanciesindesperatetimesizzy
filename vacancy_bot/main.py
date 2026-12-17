@@ -51,13 +51,18 @@ def main():
         key, sig = j["source"] + ":" + j["id"], filters.signature(j)
         if key in sent or ("sig:" + sig) in sent or sig in sigs:
             continue
-        if not j["published"] or j["published"] < (company_cutoff if j["scope"] == "company" else cutoff):
+        if j["source"] != "Terac" and not j["published"]:
+            continue  # Terac gigs carry no date; everything else needs one
+        if j["published"] and j["published"] < (company_cutoff if j["scope"] == "company" else cutoff):
             continue
-        if not (filters.title_ok(cfg, j["title"]) and filters.location_ok(cfg, j)):
+        if not (filters.title_ok(cfg, j.get("match_text") or j["title"]) and filters.location_ok(cfg, j)):
+            continue
+        if not filters.language_ok(cfg, j):
             continue
         sigs.add(sig)
         fresh.append((key, sig, j))
-    fresh.sort(key=lambda x: (x[2]["scope"] != "georgia", x[2]["source"], -x[2]["published"].toordinal()))
+    fresh.sort(key=lambda x: (x[2]["scope"] != "georgia" or x[2]["source"] == "Terac", x[2]["source"],
+                              -(x[2]["published"] or today).toordinal()))
     print("%d vacancies to send%s" % (len(fresh), " (first run: last %d days)" % cfg["backfill_days"] if first_run else ""))
 
     if dry:

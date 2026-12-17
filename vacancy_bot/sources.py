@@ -31,10 +31,10 @@ def strip_tags(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
-def job(source, id_, title, company, location, url, published, deadline="", scope="remote"):
+def job(source, id_, title, company, location, url, published, deadline="", scope="remote", desc=""):
     return {"source": source, "id": str(id_), "title": (title or "").strip(), "company": (company or "").strip(),
             "location": (location or "").strip(), "url": url, "published": published, "deadline": deadline,
-            "scope": scope}
+            "scope": scope, "desc": strip_tags(desc)[:6000] if desc else ""}
 
 
 def iso_date(s):
@@ -141,7 +141,8 @@ def jobicy(cfg, today):
     for extra in ("industry=hr", "tag=hr", "tag=people"):
         for j in json.loads(fetch("https://jobicy.com/api/v2/remote-jobs?count=50&" + extra)).get("jobs", []):
             out[j["id"]] = job("Jobicy", j["id"], html.unescape(j.get("jobTitle", "")), html.unescape(j.get("companyName", "")),
-                               j.get("jobGeo") or "Remote", j["url"], iso_date(j.get("pubDate")))
+                               j.get("jobGeo") or "Remote", j["url"], iso_date(j.get("pubDate")),
+                               desc=(j.get("jobExcerpt") or "") + " " + (j.get("jobDescription") or ""))
     return list(out.values())
 
 
@@ -151,13 +152,13 @@ def remoteok(cfg, today):
         if "position" not in j:
             continue
         out.append(job("Remote OK", j["id"], j["position"], j.get("company"), j.get("location") or "Worldwide",
-                       j.get("url"), iso_date(j.get("date"))))
+                       j.get("url"), iso_date(j.get("date")), desc=j.get("description") or ""))
     return out
 
 
 def remotive(cfg, today):
     return [job("Remotive", j["id"], j["title"], j.get("company_name"), j.get("candidate_required_location") or "Worldwide",
-                j["url"], iso_date(j.get("publication_date")))
+                j["url"], iso_date(j.get("publication_date")), desc=j.get("description") or "")
             for j in json.loads(fetch("https://remotive.com/api/remote-jobs")).get("jobs", [])]
 
 
@@ -179,7 +180,7 @@ def weworkremotely(cfg, today):
 
 def workingnomads(cfg, today):
     return [job("Working Nomads", j["url"], j["title"], j.get("company_name"), j.get("location") or "Worldwide",
-                j["url"], iso_date(j.get("pub_date")))
+                j["url"], iso_date(j.get("pub_date")), desc=j.get("description") or "")
             for j in json.loads(fetch("https://www.workingnomads.com/api/exposed_jobs/"))]
 
 
@@ -212,6 +213,32 @@ def remjobs(cfg, today):
     return list(found.values())
 
 
+# ----------------------------------------------------------------------------- Terac
+def terac(cfg, today):
+    """Terac's public list of open paid opportunities (expert interviews, surveys, AI-training
+    projects). These are short paid gigs, not jobs. The gig description is matched together with
+    the title, so the usual title filters can match on either."""
+    page = fetch("https://terac.com/opportunities")
+    out = []
+    for m in re.finditer(r'<a [^>]*href="(/opportunities/[A-Za-z0-9_\-]{8,})"[^>]*>(.*?)</a>', page, re.S):
+        link, card = m.group(1), m.group(2)
+        t = re.search(r'<div class="[^"]*font-semibold[^"]*">(.*?)</div>', card, re.S)
+        d = re.search(r'<div class="[^"]*line-clamp[^"]*">(.*?)</div>', card, re.S)
+        pay = re.search(r"<strong[^>]*>(.*?)</strong>\s*<span[^>]*>(.*?)</span>", card, re.S)
+        if not t:
+            continue
+        j = job("Terac", link.rsplit("/", 1)[1], strip_tags(t.group(1)), "Terac (paid gig)",
+                "Remote" + (" · " + strip_tags(pay.group(1) + pay.group(2)) if pay else ""),
+                "https://terac.com" + link, None, scope="georgia")
+        # "$100/hr" is a pay rate, not the word HR
+        text = re.sub(r"(/|\bper\s+|\ban?\s+)hr\b", " ", j["title"] + " " + (strip_tags(d.group(1)) if d else ""), flags=re.I)
+        j["match_text"] = text
+        out.append(j)
+    if not out:
+        raise RuntimeError("Terac page layout changed (no opportunities found)")
+    return out
+
+
 # ----------------------------------------------------------------------------- company career pages
 def _board(b):
     kind, slug, name = b["kind"], b["slug"], b["name"]
@@ -227,7 +254,7 @@ def _board(b):
             locs = [j.get("location") or ""] + [s.get("location", "") for s in j.get("secondaryLocations") or []]
             loc = "; ".join(x for x in locs if x) + (" (remote)" if j.get("isRemote") else "")
             out.append(job(name, j["id"], j["title"], name, loc, j["jobUrl"], iso_date(j.get("publishedAt")),
-                           scope="company"))
+                           scope="company", desc=j.get("descriptionPlain") or ""))
         return out
     if kind == "lever":
         out = []
@@ -237,7 +264,8 @@ def _board(b):
             if j.get("workplaceType") == "remote":
                 loc += " (remote)"
             pub = datetime.fromtimestamp(j["createdAt"] / 1000, timezone.utc).date() if j.get("createdAt") else None
-            out.append(job(name, j["id"], j["text"], name, loc, j["hostedUrl"], pub, scope="company"))
+            out.append(job(name, j["id"], j["text"], name, loc, j["hostedUrl"], pub, scope="company",
+                           desc=j.get("descriptionPlain") or ""))
         return out
     raise ValueError("unknown board kind " + kind)
 
@@ -261,4 +289,4 @@ def company_boards(cfg, today):
 
 SOURCES = [("jobs.ge", jobs_ge), ("hr.ge", hr_ge), ("Jobicy", jobicy), ("Remote OK", remoteok),
            ("Remotive", remotive), ("We Work Remotely", weworkremotely), ("Working Nomads", workingnomads),
-           ("RemJobs", remjobs)]
+           ("RemJobs", remjobs), ("Terac", terac)]

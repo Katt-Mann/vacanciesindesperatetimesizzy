@@ -24,12 +24,17 @@ Everything is a word list in `config.json`; edit it to widen or narrow the resul
 | Jobicy, Remote OK, Remotive, Working Nomads | remote | public APIs |
 | We Work Remotely | remote | public RSS feed |
 | RemJobs | remote, open to Georgia | role pages listed in `config.json`; only the newest roles on each page are public |
+| Terac | remote paid gigs (interviews, surveys, AI-training projects) | public opportunities page; gigs, not jobs |
 | 59 company career pages (Canonical, GitLab, Wolt, Playson, Preply and others) | Georgia or remote | public career-page feeds |
 | LinkedIn and other alert emails | any | job-alert emails in Gmail (see below) |
 
-Remote roles are kept only when open worldwide, to EMEA/Europe, or to Georgia. Company career
-pages keep a role when it is in Georgia or remote for those regions, and look back 180 days on
-the first run because companies keep roles open longer.
+Remote roles are kept only when the posting says it is open worldwide, to EMEA, or to Georgia (the country).
+Roles that state no region, or only Europe, are dropped; set `remote_allow_unstated` to `true` in `config.json`
+to keep the unstated ones. Company career pages keep a role when it is in Georgia or remote for those regions,
+and look back 180 days on the first run because companies keep roles open longer.
+
+Postings written in, or asking for, a language other than English or Georgian are dropped (`languages_blocked`).
+The check reads the title everywhere and the description where the site provides one.
 
 ## Setup (once)
 

@@ -20,7 +20,7 @@
     "recruit", "talent acquisition", "sourcer", "sourcing", "რეკრუტ", "შერჩევ"
   ],
   "exclude_title": [
-    "\\bintern\\b", "office manager", "coordinator", "administrator", "ოფისის მენეჯერ", "კოორდინატორ", "ადმინისტრატორ", "internship", "trainee", "\\bjunior\\b", "\\bjr\\b", "graduate", "assistant", "student",
+    "\\bintern\\b", "\\bus[- ](based|only|residents?)\\b", "\\((m/w/d|w/m/d|m/f/d|f/m/d|m/w/x|h/f|f/h)\\)", "office manager", "coordinator", "administrator", "ოფისის მენეჯერ", "კოორდინატორ", "ადმინისტრატორ", "internship", "trainee", "\\bjunior\\b", "\\bjr\\b", "graduate", "assistant", "student",
     "სტაჟ", "უმცროს", "ჯუნიორ", "ასისტენტ", "სტუდენტ",
     "director", "\\bvp\\b", "vice president", "\\bchief\\b", "\\bchro\\b", "დირექტორ",
     "payroll", "compensation", "benefits", "total rewards", "analytics", "analyst", "ანალიტიკოს",
@@ -31,14 +31,15 @@
     "გერმანულ", "იტალიურ", "ფრანგულ", "ესპანურ", "თურქულ", "რუსულენოვან", "არაბულ"
   ],
   "remote_ok": [
-    "worldwide", "anywhere", "global", "emea", "europe", "\\beu\\b", "georgia", "tbilisi", "caucasus",
-    "cee\\b", "cis\\b", "eastern europe", "international"
+    "worldwide", "world wide", "anywhere", "global", "globally", "emea", "georgia", "tbilisi", "caucasus"
   ],
   "remote_block": [
-    "\\busa?\\b", "united states", "u\\.s\\.", "canada", "americas", "latam", "latin america", "apac", "asia",
+    "\\busa?\\b", "united states", "u\\.s\\.", "canada", "\\bamericas?\\b", "latam", "latin america", "apac", "asia",
     "india", "australia", "philippines", "brazil", "mexico", "argentina", "colombia", "japan", "singapore",
-    "north america", "\\buk only", "atlanta", "\\bga\\b"
+    "north america", "\\buk only", "atlanta", "\\bga\\b", "savannah", "augusta"
   ],
+  "remote_allow_unstated": false,
+  "languages_blocked": ["german", "deutsch", "french", "français", "spanish", "español", "italian", "dutch", "portuguese", "polish", "russian", "ukrainian", "turkish", "arabic", "hebrew", "chinese", "mandarin", "cantonese", "japanese", "korean", "swedish", "norwegian", "danish", "finnish", "czech", "slovak", "hungarian", "romanian", "bulgarian", "greek", "serbian", "croatian", "armenian", "azerbaijani", "persian", "farsi", "hindi", "vietnamese", "thai", "indonesian", "malay", "რუსულ", "გერმანულ", "ფრანგულ", "თურქულ", "ესპანურ", "იტალიურ", "ჩინურ", "არაბულ", "ებრაულ", "სომხურ", "აზერბაიჯანულ", "იაპონურ", "კორეულ", "პოლონურ", "უკრაინულ"],
   "jobs_ge_categories": [1],
   "jobs_ge_queries": ["human", "people", "partner", "employee", "ადამიანური", "პერსონალ", "თანამშრომ"],
   "hr_ge_queries": ["HR", "ადამიანური რესურსები", "People Partner", "Business Partner", "პერსონალის მართვა", "თანამშრომელთა ურთიერთობები", "Employee Relations", "HR ბიზნეს პარტნიორი"],
