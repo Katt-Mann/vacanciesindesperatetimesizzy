@@ -57,7 +57,7 @@ def main():
             continue
         if not (filters.title_ok(cfg, j.get("match_text") or j["title"]) and filters.location_ok(cfg, j)):
             continue
-        if not filters.language_ok(cfg, j):
+        if not filters.language_ok(cfg, j) or filters.onsite(cfg, j):
             continue
         sigs.add(sig)
         fresh.append((key, sig, j))

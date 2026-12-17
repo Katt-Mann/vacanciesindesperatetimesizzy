@@ -63,6 +63,17 @@ def language_ok(cfg, j):
     return True
 
 
+def onsite(cfg, j):
+    """True when a remote posting is really office-based or hybrid, or needs relocation.
+    Georgian boards are not checked: an office job in Tbilisi is fine."""
+    if j["scope"] == "georgia" or re.search(r"tbilisi|batumi|kutaisi", j["location"], re.I):
+        return False
+    if _any(cfg.get("onsite_block", []), j["title"] + " | " + j["location"]):
+        return True
+    desc = j.get("desc") or ""
+    return bool(desc) and _any(cfg.get("onsite_block_description", []), desc)
+
+
 def signature(j):
     """Same vacancy on two sites gives the same signature."""
     norm = lambda s: re.sub(r"[^\w]+", " ", s.lower(), flags=re.U).strip()

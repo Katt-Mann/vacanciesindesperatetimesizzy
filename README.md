@@ -28,10 +28,11 @@ Everything is a word list in `config.json`; edit it to widen or narrow the resul
 | 59 company career pages (Canonical, GitLab, Wolt, Playson, Preply and others) | Georgia or remote | public career-page feeds |
 | LinkedIn and other alert emails | any | job-alert emails in Gmail (see below) |
 
-Remote roles are kept only when the posting says it is open worldwide, to EMEA, or to Georgia (the country).
-Roles that state no region, or only Europe, are dropped; set `remote_allow_unstated` to `true` in `config.json`
-to keep the unstated ones. Company career pages keep a role when it is in Georgia or remote for those regions,
-and look back 180 days on the first run because companies keep roles open longer.
+Remote roles are kept only when the posting says it is open worldwide, to EMEA, to Europe, or to Georgia (the country).
+Office-based and hybrid roles abroad, and roles that need relocation, are dropped (`onsite_block`).
+Roles that state no region are dropped; set `remote_allow_unstated` to `true` in `config.json` to keep them.
+Company career pages keep a role when it is in Georgia or remote for those regions, and look back 180 days
+on the first run because companies keep roles open longer.
 
 Postings written in, or asking for, a language other than English or Georgian are dropped (`languages_blocked`).
 The check reads the title everywhere and the description where the site provides one.
@@ -65,6 +66,24 @@ Indeed.
 
 Processed emails get the Gmail label `vacancy-bot-sent`. To cover another sender, add it to
 `SENDERS` at the top of the script.
+
+## Application tracker (daily summary)
+
+`gmail/application_tracker.gs` sends one Telegram message every morning at 9:00: how many jobs
+you applied to today, in the last 7 days and in the last 30 days, then how many were rejected, are
+in progress, reached an interview or have no reply, with the list. It reads the Gmail account you
+apply from (LinkedIn "application was sent" emails, company confirmations and rejections, and
+emails you sent with your CV). It only reads; it never changes your email.
+
+1. Open the same Apps Script project as the email alerts script (it reuses its Script properties).
+2. **+ (Add a file) → Script**, name it `application_tracker`, paste in `gmail/application_tracker.gs`, save.
+3. **Project settings**: set the time zone to `(GMT+04:00) Tbilisi`.
+4. Pick `sendApplicationSummary` in the function list and press **Run** once to test (approve the
+   permissions when asked). The summary should arrive in Telegram.
+5. Pick `setupDailyApplicationSummary` and press **Run** once. This creates the daily 9:00 trigger.
+
+Statuses come from word lists at the top of the file. If news about an application reaches another
+inbox, add the company to `STATUS_OVERRIDES` (for example `'TBC Bank': 'Interview'`).
 
 ## Run locally
 

@@ -31,7 +31,19 @@
     "გერმანულ", "იტალიურ", "ფრანგულ", "ესპანურ", "თურქულ", "რუსულენოვან", "არაბულ"
   ],
   "remote_ok": [
-    "worldwide", "world wide", "anywhere", "global", "globally", "emea", "georgia", "tbilisi", "caucasus"
+    "worldwide", "world wide", "anywhere", "global", "globally", "emea", "georgia", "tbilisi", "caucasus",
+    "europe", "european", "\\beu\\b", "\\beea\\b", "eastern europe"
+  ],
+  "onsite_block": [
+    "\\bhybrid\\b", "\\bon-?site\\b", "\\bin[- ]office\\b", "\\boffice[- ]based\\b", "\\brelocat\\w+"
+  ],
+  "onsite_block_description": [
+    "\\bhybrid (role|position|work|working|model|schedule|setup)\\b",
+    "\\b(this|the) (role|position) is (hybrid|on-?site|office[- ]based)",
+    "\\bon-?site (role|position)\\b",
+    "\\bdays? (a|per|each) week (in|at|from) (the|our) \\w*\\s*office",
+    "\\brelocat\\w+ (is |will be )?(required|necessary|expected)",
+    "\\b(must|need to|required to) (be based|reside|live|be located) in\\b"
   ],
   "remote_block": [
     "\\busa?\\b", "united states", "u\\.s\\.", "canada", "\\bamericas?\\b", "latam", "latin america", "apac", "asia",
