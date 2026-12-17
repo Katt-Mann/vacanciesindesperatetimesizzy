@@ -102,8 +102,15 @@ function sendTelegram(token, chatId, text) {
 
 /** One incoming email -> {company, role, kind, date} or null. */
 function classifyIncoming(from, subject, body, date) {
+  if (/^\s*(fwd?|fw):/i.test(subject)) {
+    // An email forwarded from another inbox: read the original sender and subject from inside it.
+    const f = /^From:\s*(.+)$/m.exec(body);
+    if (!f) return null;
+    const sj = /^Subject:\s*(.+)$/m.exec(body);
+    from = f[1].trim();
+    subject = sj ? sj[1].trim() : subject.replace(/^\s*(fwd?|fw):\s*/i, '');
+  }
   if (SKIP_SENDERS.test(from)) return null;
-  if (/^\s*(fwd?|fw):/i.test(subject)) return null;  // something you forwarded to yourself
   const text = subject + '\n' + body;
   const li = /your application was sent to (.+)$/i.exec(subject);
   let kind = null;
