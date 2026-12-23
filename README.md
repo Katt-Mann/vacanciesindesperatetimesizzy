@@ -89,3 +89,7 @@ inbox, add the company to `STATUS_OVERRIDES` (for example `'TBC Bank': 'Intervie
 
     TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... python -m vacancy_bot.main
     python -m vacancy_bot.main --dry-run     # print matches, send nothing
+
+## Boolean search strings
+
+Ready-to-copy search strings for LinkedIn Jobs and Google, and how they fit with the bot, are in [BOOLEAN_SEARCH.md](BOOLEAN_SEARCH.md).
